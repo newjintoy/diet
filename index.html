@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sustainable & Hip Upcycling</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700;900&family=Noto+Sans+KR:wght@300;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 기본 리셋 */
+        body, html { margin: 0; padding: 0; font-family: 'Noto Sans KR', 'Outfit', sans-serif; background-color: #050505; color: #fff; overflow-x: hidden; scroll-behavior: smooth; }
+        
+        /* 섹션 전환 컨트롤 */
+        section { display: none; min-height: 100vh; width: 100vw; box-sizing: border-box; }
+        section.active { display: flex; flex-direction: column; }
+        #detail-screen.active { display: block; }
+
+        /* =========================================================
+           1. 힙하고 역동적인 인트로 화면 
+           ========================================================= */
+        #intro-screen { justify-content: center; align-items: center; position: relative; overflow: hidden; }
+        
+        /* 다이내믹 배경 슬라이더 */
+      .bg-slider { position: absolute; inset: 0; z-index: 1; }
+      .slide { position: absolute; inset: 0; background-size: cover; background-position: center; opacity: 0; transition: opacity 1.5s ease-in-out; filter: saturate(1.2) contrast(1.1); }
+      .slide.active { opacity: 1; }
+        
+        /* 트렌디한 그라데이션 오버레이 */
+        #intro-screen.overlay { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,10,10,0.6) 0%, rgba(30,10,60,0.4) 100%); z-index: 2; mix-blend-mode: multiply; }
+
+        /* 무한 스크롤 텍스트 띠 */
+      .marquee-container { position: absolute; top: 15%; left: -10%; width: 120vw; background: #ccff00; color: #000; transform: rotate(-3deg); padding: 15px 0; z-index: 3; overflow: hidden; white-space: nowrap; box-shadow: 0 0 30px rgba(204,255,0,0.4); pointer-events: none; }
+      .marquee-text { display: inline-block; font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 900; letter-spacing: 4px; animation: scrollText 20s linear infinite; }
+      .marquee-text span { margin-right: 30px; }
+        @keyframes scrollText { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+      .intro-content { position: relative; z-index: 10; text-align: center; }
+      .intro-content h1 { font-family: 'Outfit', sans-serif; font-size: 7rem; font-weight: 900; line-height: 0.9; margin: 0; letter-spacing: -2px; color: #fff; text-shadow: 4px 4px 0px rgba(255,255,255,0.2); animation: popIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+      .intro-content h1 span { font-size: 4rem; color: #ccff00; text-shadow: none; letter-spacing: 5px; display: block; margin-top: 10px; }
+      .intro-content p { font-size: 1.4rem; font-weight: 500; margin: 30px 0 50px 0; color: #f0f0f0; letter-spacing: 1px; }
+        
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+      .enter-btn { font-family: 'Outfit', sans-serif; padding: 20px 60px; font-size: 1.5rem; font-weight: 900; background: #ccff00; color: #000; border: none; border-radius: 50px; cursor: pointer; text-transform: uppercase; letter-spacing: 2px; transition: all 0.3s ease; box-shadow: 0 10px 20px rgba(204,255,0,0.3); position: relative; z-index: 20; pointer-events: auto; }
+      .enter-btn:hover { transform: translateY(-8px) scale(1.05); box-shadow: 0 15px 30px rgba(204,255,0,0.6); background: #fff; }
+
+        /* =========================================================
+           2. 업사이클링 소개 화면 
+           ========================================================= */
+        #info-screen { flex-direction: row; justify-content: space-between; align-items: center; padding: 0 10%; background: #0a0a0a; gap: 50px; }
+        
+      .info-text-box { flex: 1; text-align: left; background: rgba(20, 20, 20, 0.75); padding: 50px; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); }
+      .info-text-box h2 { color: #ccff00; font-family: 'Outfit', sans-serif; font-size: 4rem; font-weight: 900; margin-top: 0; margin-bottom: 20px; letter-spacing: -2px; line-height: 1.1; }
+      .info-text-box p { font-size: 1.15rem; font-weight: 400; line-height: 2.0; color: #eee; margin-bottom: 40px; word-break: keep-all; }
+        
+      .next-btn { font-family: 'Outfit', sans-serif; padding: 18px 40px; font-size: 1.1rem; font-weight: 700; background: transparent; color: #fff; border: 2px solid #ccff00; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+      .next-btn:hover { background: #ccff00; color: #000; transform: translateY(-5px); }
+
+      .info-image-box { flex: 1; position: relative; height: 600px; width: 100%; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 50px rgba(204,255,0,0.15); transition: transform 0.5s ease; }
+      .info-image-box img { width: 100%; height: 100%; object-fit: cover; }
+      .info-image-box:hover { transform: scale(1.03) translateY(-10px); box-shadow: 0 30px 60px rgba(204,255,0,0.3); }
+
+        /* =========================================================
+           3. 브랜드 선택 화면
+           ========================================================= */
+        #selection-screen { flex-direction: column; justify-content: center; align-items: center; background: #111; }
+      .selection-title { font-family: 'Outfit', sans-serif; font-size: 3.5rem; font-weight: 900; margin-bottom: 50px; color: #fff; text-align: center; letter-spacing: -1px; }
+      .brand-menu { display: flex; gap: 30px; flex-wrap: wrap; justify-content: center; }
+      .brand-card { width: 320px; height: 450px; background-size: cover; background-position: center; position: relative; cursor: pointer; border-radius: 20px; overflow: hidden; transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); filter: grayscale(50%); }
+      .brand-card:hover { transform: translateY(-15px); filter: grayscale(0%); box-shadow: 0 20px 40px rgba(204,255,0,0.3); }
+      .brand-card.overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.2)); display: flex; justify-content: center; align-items: flex-end; padding-bottom: 40px; transition: 0.3s; }
+      .brand-card:hover.overlay { background: linear-gradient(to top, rgba(204,255,0,0.8), rgba(0,0,0,0)); }
+      
+      .brand-card h3 { font-family: 'Outfit', sans-serif; font-size: 2.8rem; font-weight: 900; z-index: 2; color: #fff; margin: 0; transition: color 0.3s; letter-spacing: -1px; }
+      .brand-card:hover h3 { color: #000; text-shadow: none; }
+      
+      .brand-card.mearry-card h3 { color: #e0e0e0; }
+      .brand-card.mearry-card:hover h3 { color: #000; text-shadow: none; }
+
+        /* =========================================================
+           4. 브랜드 상세 화면
+           ========================================================= */
+      .detail-hero { position: relative; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background-size: cover; background-position: center; background-attachment: fixed; }
+      .detail-hero.overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); z-index: 1; transition: background 0.5s; }
+      
+      /* [수정됨] top 속성을 40px에서 100px로 변경하여 GO BACK 버튼과 수평 정렬 */
+      .top-brand-name { position: absolute; top: 100px; left: 50px; z-index: 2; font-family: 'Outfit', sans-serif; font-size: 2rem; font-weight: 900; letter-spacing: 2px; color: #ccff00; }
+        
+      .detail-text { position: relative; z-index: 2; padding: 0 10%; transition: color 0.3s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+      .detail-text.kr-text { font-size: 1.05rem; font-weight: 500; line-height: 1.6; word-break: keep-all; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); color: #fff; margin: 0; }
+      .detail-text.en-text { font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 400; line-height: 1.5; color: #ddd; letter-spacing: 0.5px; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); margin: 0; }
+        
+      .scroll-down { position: absolute; bottom: 40px; z-index: 2; font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; letter-spacing: 3px; color: #ccff00; animation: bounce 2s infinite; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+      .scroll-down::after { content: '↓'; font-size: 1.5rem; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% {transform: translateY(0);} 40% {transform: translateY(-15px);} 60% {transform: translateY(-7px);} }
+
+      .detail-gallery { padding: 120px 10%; display: flex; flex-direction: column; gap: 100px; background: #050505; align-items: center; }
+      .detail-gallery img { max-width: 1000px; width: 100%; object-fit: cover; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transition: transform 0.5s ease; }
+      .detail-gallery img:hover { transform: scale(1.02); }
+
+      .detail-footer { text-align: center; padding: 50px 20px 150px; background: #050505; }
+      .site-link { display: inline-block; padding: 20px 60px; font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 900; background: #ccff00; color: #000; text-decoration: none; border-radius: 50px; transition: 0.3s; box-shadow: 0 10px 20px rgba(204,255,0,0.2); }
+      .site-link:hover { background: #fff; transform: translateY(-5px); box-shadow: 0 15px 30px rgba(255,255,255,0.4); }
+
+      .back-btn { position: fixed; top: 100px; right: 50px; z-index: 100; background: rgba(255,255,255,0.1); backdrop-filter: blur(5px); border: 1px solid #fff; color: #fff; font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1rem; padding: 12px 25px; border-radius: 50px; cursor: pointer; transition: 0.3s; display: none; }
+      .back-btn:hover { background: #ccff00; color: #000; border-color: #ccff00; }
+
+        /* =========================================================
+           5. 헤더 & 이벤트 팝업창 CSS 
+           ========================================================= */
+        .global-header { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; background: rgba(5,5,5,0.85); backdrop-filter: blur(10px); padding: 20px 0; border-bottom: 1px solid rgba(204,255,0,0.15); display: flex; justify-content: center; gap: 50px; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; }
+        .global-header.visible { opacity: 1; pointer-events: auto; }
+        .global-header a { color: #fff; text-decoration: none; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 1.1rem; transition: color 0.3s; cursor: pointer; }
+        .global-header a:hover { color: #ccff00; }
+
+        .popup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .popup-box { background: #ccff00; width: 90%; max-width: 650px; animation: popDown 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; flex-direction: column; box-shadow: 0 30px 60px rgba(0,0,0,0.5); }
+        .popup-content { padding: 50px 40px 40px 40px; color: #000; }
+        .popup-en-title { font-family: 'Outfit', sans-serif; font-size: 3.8rem; font-weight: 400; line-height: 0.9; letter-spacing: -1px; margin-bottom: 30px; }
+        .popup-kr-title { font-family: 'Noto Sans KR', sans-serif; font-size: 2.5rem; font-weight: 700; line-height: 1.2; text-align: right; margin-bottom: 60px; letter-spacing: -2px; }
+        .popup-bottom-row { display: flex; justify-content: space-between; align-items: flex-end; }
+        .popup-icon { font-size: 4rem; line-height: 1; margin-bottom: -10px; }
+        .popup-desc-box { text-align: right; }
+        .popup-desc { font-family: 'Noto Sans KR', sans-serif; font-size: 1.05rem; font-weight: 500; word-break: keep-all; margin-bottom: 15px; line-height: 1.5; }
+        .popup-desc strong { font-weight: 900; background: #000; color: #ccff00; padding: 2px 6px; border-radius: 4px; font-size: 1.1rem; }
+        .popup-action-btn { display: inline-block; background: #000; color: #ccff00; padding: 10px 25px; font-family: 'Noto Sans KR', sans-serif; font-weight: 700; font-size: 1rem; text-decoration: none; cursor: pointer; transition: 0.3s; border-radius: 5px; border: none; }
+        .popup-action-btn:hover { background: #333; transform: translateY(-2px); }
+        .popup-footer { background: #fff; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; color: #000; }
+        .today-hide { display: flex; align-items: center; gap: 8px; font-family: 'Noto Sans KR', sans-serif; font-size: 1rem; cursor: pointer; color: #111; }
+        .today-hide input[type="checkbox"] { width: 20px; height: 20px; cursor: pointer; accent-color: #000; }
+        .popup-close-text { background: transparent; border: none; font-family: 'Noto Sans KR', sans-serif; font-size: 1.1rem; cursor: pointer; color: #111; font-weight: 500; padding: 0; }
+        .popup-close-text:hover { font-weight: 900; }
+
+        @keyframes popDown { 0% { transform: translateY(-30px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+        /* ---------------------------------------------------------
+           인증 화면 및 갤러리 오버레이 CSS 
+           --------------------------------------------------------- */
+        .go-certify-btn { margin-top: 60px; font-family: 'Noto Sans KR', sans-serif; padding: 18px 50px; font-size: 1.2rem; font-weight: 900; background: transparent; color: #ccff00; border: 2px solid #ccff00; border-radius: 50px; cursor: pointer; transition: 0.3s; }
+        .go-certify-btn:hover { background: #ccff00; color: #000; transform: translateY(-5px); box-shadow: 0 10px 20px rgba(204,255,0,0.3); }
+
+        #certification-screen { flex-direction: column; align-items: center; padding: 150px 5% 100px; background: #050505; position: relative; }
+        .cert-title { font-family: 'Outfit', sans-serif; font-size: 4rem; font-weight: 900; color: #fff; text-align: center; margin-bottom: 10px; letter-spacing: -1px; }
+        .cert-subtitle { font-size: 1.2rem; color: #ccff00; margin-bottom: 40px; text-align: center; }
+        
+        /* [추가됨] 상단 눈에 띄는 업로드 버튼 */
+        .open-upload-btn { font-family: 'Noto Sans KR', sans-serif; padding: 15px 40px; font-size: 1.2rem; font-weight: 900; background: #ccff00; color: #000; border: none; border-radius: 50px; cursor: pointer; transition: 0.3s; margin-bottom: 60px; box-shadow: 0 10px 20px rgba(204,255,0,0.2); }
+        .open-upload-btn:hover { background: #fff; transform: translateY(-5px); box-shadow: 0 15px 30px rgba(255,255,255,0.4); }
+
+        .gallery-container { width: 100%; max-width: 1200px; margin: 0 auto 80px auto; }
+        .gallery-container h3 { font-size: 1.8rem; margin-bottom: 30px; border-bottom: 2px solid #222; padding-bottom: 15px; }
+        .cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; justify-content: center; }
+        
+        .cert-item { height: 280px; background: #111; border-radius: 20px; overflow: hidden; position: relative; border: 1px solid #222; animation: fadeIn 0.5s ease-in-out; cursor: pointer; }
+        .cert-item img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(40%); transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .cert-item:hover img { filter: grayscale(50%) brightness(0.4); transform: scale(1.05); }
+        
+        .cert-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; text-align: center; opacity: 0; transition: opacity 0.3s ease; pointer-events: none; }
+        .cert-overlay h4 { font-family: 'Noto Sans KR', sans-serif; font-size: 1.3rem; color: #ccff00; margin: 0 0 10px 0; font-weight: 700; }
+        .cert-overlay p { font-family: 'Noto Sans KR', sans-serif; font-size: 0.95rem; color: #fff; margin: 0; line-height: 1.5; word-break: keep-all; }
+        .cert-item:hover .cert-overlay { opacity: 1; pointer-events: auto; }
+
+        @keyframes fadeIn { 0% { opacity: 0; transform: scale(0.9); } 100% { opacity: 1; transform: scale(1); } }
+
+        /* [수정됨] 업로드 모달창 오버레이 설정 */
+        .upload-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 3000; display: none; justify-content: center; align-items: center; backdrop-filter: blur(5px); }
+        .upload-modal-overlay.active { display: flex; animation: popDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        .upload-section { width: 90%; max-width: 600px; background: #111; padding: 50px; border-radius: 30px; border: 1px dashed #ccff00; text-align: center; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        .close-modal-btn { position: absolute; top: 20px; right: 25px; font-size: 2rem; color: #fff; background: transparent; border: none; cursor: pointer; transition: 0.3s; }
+        .close-modal-btn:hover { color: #ccff00; }
+
+        .upload-section h3 { margin-top: 0; font-size: 2rem; color: #fff; margin-bottom: 30px; }
+        .upload-form { display: flex; flex-direction: column; gap: 15px; }
+        .upload-form input, .upload-form textarea { background: #050505; padding: 20px; border-radius: 15px; color: #fff; border: 1px solid #333; font-family: 'Noto Sans KR', sans-serif; font-size: 1rem; width: 100%; box-sizing: border-box; }
+        .upload-form textarea { resize: none; height: 120px; }
+        .upload-form input:focus, .upload-form textarea:focus { outline: none; border-color: #ccff00; }
+        .upload-btn { background: #ccff00; color: #000; padding: 18px; font-weight: 900; font-size: 1.2rem; border: none; border-radius: 15px; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .upload-btn:hover { background: #fff; transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <header class="global-header" id="main-header">
+        <a onclick="goToNavSection('info-screen')">업사이클링이란</a>
+        <a onclick="goToNavSection('selection-screen')">브랜드 소개</a>
+        <a onclick="goToNavSection('certification-screen')">업사이클링 제품 인증</a>
+    </header>
+
+    <div id="event-popup" class="popup-overlay">
+        <div class="popup-box">
+            <div class="popup-content">
+                <div class="popup-en-title">UPCYCLING BENEFITS<br>FOR NEW UPLOADERS</div>
+                <div class="popup-kr-title">업사이클링 제품 인증 시<br>지갑 및 키링 증정</div>
+                
+                <div class="popup-bottom-row">
+                    <div class="popup-icon">🍀</div>
+                    <div class="popup-desc-box">
+                        <div class="popup-desc">
+                            자유롭게 업사이클링 제품을 인증해주세요!<br>
+                            추첨을 통해 20명에게 업사이클링 키링,<br>
+                            5명에게 업사이클링 지갑을 드립니다.
+                        </div>
+                        <button class="popup-action-btn" onclick="closePopup(); goToNavSection('certification-screen');">바로 인증하러 가기 &gt;</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="popup-footer">
+                <label class="today-hide">
+                    <input type="checkbox"> 오늘 하루 안보기
+                </label>
+                <button class="popup-close-text" onclick="closePopup()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="upload-modal" class="upload-modal-overlay">
+        <div class="upload-section">
+            <button class="close-modal-btn" onclick="closeUploadModal()">&times;</button>
+            <h3>나의 업사이클링 제품 업로드</h3>
+            <form class="upload-form" onsubmit="submitCertification(event)">
+                <input type="text" id="userName" placeholder="이름을 입력해주세요" required>
+                <input type="tel" id="userPhone" placeholder="전화번호를 입력해주세요" required>
+                <input type="file" id="upcycleImage" accept="image/*" required>
+                <textarea id="upcycleDesc" placeholder="제품에 얽힌 멋진 사연을 적어주세요!" required></textarea>
+                <button type="submit" class="upload-btn">업로드 및 이벤트 응모하기</button>
+            </form>
+        </div>
+    </div>
+
+    <audio id="bg-music" src="music.mp3" loop preload="auto"></audio>
+
+    <section id="intro-screen" class="active">
+        <div class="bg-slider">
+            <div class="slide active" style="background-image: url('오버랩1.jpg');"></div>
+            <div class="slide" style="background-image: url('저스트프로젝트2.jpg');"></div>
+            <div class="slide" style="background-image: url('에코파티메아리3.jpg');"></div>
+        </div>
+        <div class="overlay"></div>
+        
+        <div class="marquee-container">
+            <div class="marquee-text">
+                <span>RETHINK RECYCLE RECREATE REBORN</span>
+                <span>RETHINK RECYCLE RECREATE REBORN</span>
+                <span>RETHINK RECYCLE RECREATE REBORN</span>
+            </div>
+        </div>
+
+        <div class="intro-content">
+            <h1>UPCYCLING<span>BRANDS</span></h1>
+            <p>숨어있는, 진정성 있는 브랜드를 만나다</p>
+            <button class="enter-btn" id="start-btn" onclick="enterSite()">DISCOVER NOW</button>
+        </div>
+    </section>
+
+    <section id="info-screen">
+        <div class="info-text-box">
+            <h2>THE NEW VIBE</h2>
+            <p>업사이클링(Upcycling)은 단순한 재활용이 아닙니다.<br>버려진 군복, 패러글라이더, 폐우산이 장인의 손길을 만나 <br>기존보다 훨씬 높은 가치와 힙한 무드를 지닌 <br>'세상에 단 하나뿐인' 마스터피스로 재탄생하는 예술입니다.<br><br>가치와 스타일을 모두 잡은 숨겨진 브랜드들을 소개합니다.</p>
+            <button class="next-btn" onclick="viewBrands()">VIEW BRAND </button>
+        </div>
+        
+        <div class="info-image-box">
+            <img src="업사이클링화면.jpg" alt="Upcycling Scene">
+        </div>
+    </section>
+
+    <section id="selection-screen">
+        <div class="selection-title">CHOOSE YOUR BRAND</div>
+        <div class="brand-menu">
+            <div class="brand-card" style="background-image: url('오버랩1.jpg');" onclick="openBrand('overlab')">
+                <div class="overlay"><h3>OVERLAB</h3></div>
+            </div>
+            <div class="brand-card" style="background-image: url('저스트프로젝트1.jpg');" onclick="openBrand('justproject')">
+                <div class="overlay"><h3>JUST PROJECT</h3></div>
+            </div>
+            <div class="brand-card mearry-card" style="background-image: url('에코파티메아리2.jpg');" onclick="openBrand('mearry')">
+                <div class="overlay"><h3>MEARRY</h3></div>
+            </div>
+        </div>
+        
+        <button class="go-certify-btn" onclick="goToNavSection('certification-screen')">나의 업사이클링 아이템 인증하러 가기</button>
+    </section>
+
+    <button class="back-btn" onclick="goBack()" id="global-back-btn">GO BACK</button>
+
+    <section id="detail-screen">
+        <div class="detail-hero" id="detail-hero">
+            <div class="overlay" id="detail-overlay"></div>
+            <div class="top-brand-name" id="brand-title"></div>
+            <div class="detail-text kr-text" id="brand-kr"></div>
+            <div class="detail-text en-text" id="brand-en"></div>
+            <div class="scroll-down">SCROLL DOWN</div>
+        </div>
+        <div class="detail-gallery" id="brand-gallery"></div>
+        <div class="detail-footer">
+            <a href="#" id="brand-link" class="site-link" target="_blank">OFFICIAL WEBSITE</a>
+        </div>
+    </section>
+
+    <section id="certification-screen">
+        <div class="cert-title">CERTIFY YOUR UPCYCLING</div>
+        <div class="cert-subtitle">나만의 업사이클링 아이템을 자랑하고 이벤트에 참여하세요! </strong></div>
+        
+        <button class="open-upload-btn" onclick="openUploadModal()">업사이클링 제품 인증하기</button>
+
+        <div class="gallery-container">
+            <h3>업사이클링 아이템 인증 </h3>
+            <div class="cert-grid" id="cert-grid">
+                <div class="cert-item"><img src="1.jpg" alt="upcycle 1"><div class="cert-overlay"><h4>김민지님의 인증</h4><p>오래된 물건에 새 생명을 불어넣었습니다.</p></div></div>
+                <div class="cert-item"><img src="2.jpg" alt="upcycle 2"><div class="cert-overlay"><h4>이하나님의 인증</h4><p>버려질 위기에서 구출한 나만의 마스터피스</p></div></div>
+                <div class="cert-item"><img src="3.jpg" alt="upcycle 3"><div class="cert-overlay"><h4>구나경님의 인증</h4><p>가치 있는 소비, 환경을 생각하는 디자인</p></div></div>
+                <div class="cert-item"><img src="4.jpg" alt="upcycle 4"><div class="cert-overlay"><h4>박서현님의 인증</h4><p>세상에 단 하나뿐인 특별한 아이템</p></div></div>
+                <div class="cert-item"><img src="5.jpg" alt="upcycle 5"><div class="cert-overlay"><h4>고은이님의 인증</h4><p>쓰레기가 아닌 예술로 재탄생했습니다.</p></div></div>
+                <div class="cert-item"><img src="6.jpg" alt="upcycle 6"><div class="cert-overlay"><h4>신지은님의 인증</h4><p>힙한 감성과 가치를 동시에 담았습니다.</p></div></div>
+
+                <div class="cert-item"><img src="https://images.unsplash.com/photo-1595341888016-a392ef81b7de?auto=format&fit=crop&w=600&q=80" alt="example 1"><div class="cert-overlay"><h4>환경지킴이님의 인증</h4><p>버려진 밑창과 자투리 가죽으로 만든 화분입니다.</p></div></div>
+                <div class="cert-item"><img src="https://images.unsplash.com/photo-1605600659908-0ef719419d41?auto=format&fit=crop&w=600&q=80" alt="example 2"><div class="cert-overlay"><h4>에코러버님의 인증</h4><p>데님 자켓을 잘라 만든 데일리 텀블러 백입니다.</p></div></div>
+                <div class="cert-item"><img src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=600&q=80" alt="example 3"><div class="cert-overlay"><h4>그린라이프님의 인증</h4><p>망가진 텐트 천을 활용해 만든 방수 파우치입니다.</p></div></div>
+                <div class="cert-item"><img src="https://images.unsplash.com/photo-1622323758558-8d1513e61e9b?auto=format&fit=crop&w=600&q=80" alt="example 4"><div class="cert-overlay"><h4>제로웨이스트님의 인증</h4><p>폐현수막으로 만든 독특한 에코백입니다.</p></div></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        if (slides.length > 0) {
+            setInterval(() => {
+                slides.classList.remove('active');
+                currentSlide = (currentSlide + 1) % slides.length;
+                slides.classList.add('active');
+            }, 3500);
+        }
+
+        const brandData = {
+            overlab: {
+                title: "OVERLAB",
+                bg: "오버랩1.jpg",
+                textKr: "수명을 다한 레저스포츠 장비가 트렌디한 패션 아이템으로 환생합니다.<br>자연을 즐기는 스포츠가 역설적으로 환경을 파괴하지 않도록,<br>버려진 패러글라이더와 텐트에 새 생명을 불어넣어 극강의 내구성을 지닌 기어로 완성합니다.",
+                textEn: "Giving new life to expired leisure sports equipment.<br>From paragliders to fashion, we create sustainable adventure gear.<br>True sustainability to protect our nature.",
+                images: ["오버랩1.jpg", "오버랩2.jpg", "오버랩3.jpg"],
+                url: "https://overlab.kr/"
+            },
+            justproject: {
+                title: "JUST PROJECT",
+                bg: "저스트프로젝트1.jpg",
+                textKr: "사람들이 버린 쓰레기로 가장 감각적이고 일상적인 물건을 만듭니다.<br>과자봉지, 빨대, 폐현수막이 현란한 패턴의 디자인 소품이 됩니다.<br>우리는 여전히 새로운 쓰레기 소재를 찾아 헤매며, 한계를 두지 않는 디자인을 전개합니다.",
+                textEn: "We make products by trash. Initiated in 2014,<br>we transform daily waste into unique, vibrant lifestyle objects.<br>A bunch of new-trash is waiting for us.",
+                images: ["저스트프로젝트1.jpg", "저스트프로젝트2.jpg", "저스트프로젝트3.jpg"],
+                url: "http://just-project.com/"
+            },
+            mearry: {
+                title: "ECO PARTY MEARRY",
+                bg: "에코파티메아리3.jpg", 
+                textKr: "2006년 론칭된 대한민국 최초의 업사이클링 디자인 브랜드입니다.<br>기증품 중 상품성이 떨어져 버려질 위기에 처한 가죽과 데님을 모아,<br>자체 공방 장인들의 손길을 거쳐 합리적인 가격의 마스터피스로 재조립합니다.",
+                textEn: "Korea's pioneering upcycling brand since 2006.<br>Handcrafted in our own zero-waste workshop for<br>maximum affordability and profound social impact.",
+                images: ["에코파티메아리1.jpg", "에코파티메아리2.jpg", "에코파티메아리3.jpg"],
+                url: "https://mearry.com/"
+            }
+        };
+
+        function enterSite() {
+            document.getElementById('intro-screen').classList.remove('active');
+            document.getElementById('info-screen').classList.add('active');
+            document.getElementById('main-header').classList.add('visible');
+            const bgm = document.getElementById('bg-music');
+            if (bgm) {
+                bgm.volume = 0.5;
+                bgm.play().catch(() => console.warn("Audio play failed"));
+            }
+        }
+
+        function viewBrands() {
+            document.getElementById('info-screen').classList.remove('active');
+            document.getElementById('selection-screen').classList.add('active');
+        }
+
+        function openBrand(key) {
+            document.getElementById('selection-screen').classList.remove('active');
+            document.getElementById('detail-screen').classList.add('active');
+            document.getElementById('global-back-btn').style.display = 'block';
+
+            const data = brandData[key];
+            document.getElementById('detail-hero').style.backgroundImage = `url('${data.bg}')`;
+            document.getElementById('brand-title').innerText = data.title;
+            
+            const krText = document.getElementById('brand-kr');
+            const enText = document.getElementById('brand-en');
+            const overlay = document.getElementById('detail-overlay');
+
+            if(key === 'mearry') {
+                krText.style.color = '#000'; krText.style.textShadow = 'none'; 
+                enText.style.color = '#222'; enText.style.textShadow = 'none'; 
+                overlay.style.background = 'rgba(255,255,255,0.4)'; 
+            } else {
+                krText.style.color = '#fff'; krText.style.textShadow = '1px 1px 4px rgba(0,0,0,0.8)';
+                enText.style.color = '#ddd'; enText.style.textShadow = '1px 1px 4px rgba(0,0,0,0.8)';
+                overlay.style.background = 'rgba(0,0,0,0.7)'; 
+            }
+
+            krText.innerHTML = data.textKr;
+            enText.innerHTML = data.textEn;
+            document.getElementById('brand-link').href = data.url;
+
+            const gallery = document.getElementById('brand-gallery');
+            gallery.innerHTML = ''; 
+            data.images.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                gallery.appendChild(img);
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function goBack() {
+            document.getElementById('detail-screen').classList.remove('active');
+            document.getElementById('selection-screen').classList.add('active');
+            document.getElementById('global-back-btn').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        function closePopup() { document.getElementById('event-popup').style.display = 'none'; }
+
+        function goToNavSection(sectionId) {
+            const allSections = document.querySelectorAll('section');
+            allSections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            document.getElementById('main-header').classList.add('visible');
+            if (sectionId !== 'detail-screen') document.getElementById('global-back-btn').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        // [추가됨] 업로드 모달창 열기 및 닫기 함수
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.add('active');
+        }
+        function closeUploadModal() {
+            document.getElementById('upload-modal').classList.remove('active');
+        }
+
+        function submitCertification(event) {
+            event.preventDefault(); 
+            const userName = document.getElementById('userName').value;
+            const descText = document.getElementById('upcycleDesc').value; 
+            const fileInput = document.getElementById('upcycleImage');
+            const file = fileInput.files[0];
+            
+            if (file) {
+                const imageUrl = URL.createObjectURL(file);
+                const grid = document.getElementById('cert-grid');
+                const newItem = document.createElement('div');
+                newItem.className = 'cert-item';
+                newItem.innerHTML = `<img src="${imageUrl}"><div class="cert-overlay"><h4>${userName}님의 인증</h4><p>${descText.replace(/\n/g, '<br>')}</p></div>`;
+                grid.insertBefore(newItem, grid.firstChild);
+            }
+            
+            // [수정됨] 폼 제출 완료 시 모달창 닫기 적용
+            closeUploadModal();
+            alert(userName + "님, 인증이 완료되었습니다! 💚");
+            event.target.reset(); 
+        }
+    </script>
+</body>
+</html>
